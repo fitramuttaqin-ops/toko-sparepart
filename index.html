@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi UMKM - Toko Sparepart</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { margin: 0; background: #f1f5f9; color: #1e293b; }
+        header { background: #1b365d; color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        header h1 { margin: 0; font-size: 19px; }
+        .role-box { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 6px; font-size: 13px; }
+        .role-box select { padding: 5px 8px; border-radius: 4px; border: none; font-weight: 600; color: #0f172a; }
+        nav { background: #fff; padding: 0 28px; border-bottom: 1px solid #cbd5e1; display: flex; gap: 8px; flex-wrap: wrap; }
+        nav button { background: none; border: none; padding: 14px 16px; font-size: 14px; font-weight: 600; color: #475569; cursor: pointer; border-bottom: 3px solid transparent; }
+        nav button.active { color: #1b365d; border-bottom-color: #1b365d; }
+        nav button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .container { max-width: 1220px; margin: 22px auto; padding: 0 18px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
+        .card { background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 4px solid #2e6b9e; }
+        .card small { color: #64748b; font-weight: 600; }
+        .card h3 { margin: 6px 0 0; font-size: 20px; color: #0f172a; }
+        .box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 22px; overflow: visible; }
+        .box h2 { margin: 0 0 14px; font-size: 17px; color: #1b365d; }
+        .header-form, .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; background: #f8fafc; padding: 14px; border-radius: 6px; border: 1px solid #e2e8f0; align-items: end; }
+        .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: end; background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0; }
+        .filter-bar > div { flex: 1; min-width: 160px; }
+        label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+        input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+        input:focus { outline: none; border-color: #2e6b9e; box-shadow: 0 0 0 2px rgba(46,107,158,0.15); }
+        .btn { background: #1b365d; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13.5px; }
+        .btn:hover { background: #2e6b9e; }
+        .btn-add { background: #0f766e; }
+        .btn-add:hover { background: #115e59; }
+        .btn-del { background: #dc2626; padding: 6px 10px; font-size: 12px; }
+        .btn-sm { padding: 6px 10px; font-size: 12px; }
+        .btn-outline { background: #fff; color: #1b365d; border: 1px solid #1b365d; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        th, td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { background: #1b365d; color: #fff; }
+        tr:hover { background: #f8fafc; }
+        .angka { text-align: right; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+        .badge-aman { background: #dcfce7; color: #166534; }
+        .badge-rop { background: #fee2e2; color: #991b1b; }
+        .badge-over { background: #fef3c7; color: #92400e; }
+
+
+        .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 22px; }
+        .chart-card { background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+        .chart-card h3 { margin: 0 0 4px; font-size: 15.5px; color: #1b365d; }
+        .chart-card small { display: block; color: #64748b; margin-bottom: 12px; font-size: 12px; }
+        .chart-canvas-wrap { position: relative; width: 100%; height: 270px; }
+        .chart-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+        .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: #334155; }
+        .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+        .legend-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+        /* DROPDOWN PENCARIAN OTOMATIS */
+        .cari-wrap { position: relative; }
+        .cari-list {
+            display: none; position: absolute; top: 100%; left: 0; right: 0;
+            background: #fff; border: 1px solid #2e6b9e; border-top: none;
+            border-radius: 0 0 6px 6px; max-height: 210px; overflow-y: auto;
+            z-index: 900; box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+        }
+        .cari-list.show { display: block; }
+        .cari-item { padding: 8px 11px; cursor: pointer; font-size: 13.5px; border-bottom: 1px solid #f1f5f9; }
+        .cari-item:hover, .cari-item.aktif { background: #e0f2fe; color: #0f172a; font-weight: 600; }
+
+        /* MODAL STRUK */
+        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 999; justify-content: center; align-items: center; padding: 16px; }
+        .modal-bg.show { display: flex; }
+        .struk-box { background: #fff; width: 100%; max-width: 420px; border-radius: 8px; padding: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .struk-area { font-family: 'Consolas', 'Courier New', monospace; font-size: 13px; color: #000; border: 1px dashed #94a3b8; padding: 16px; background: #fff; }
+        .struk-center { text-align: center; }
+        .struk-line { border-top: 1px dashed #334155; margin: 8px 0; }
+        .struk-table { width: 100%; border-collapse: collapse; font-family: 'Consolas', monospace; font-size: 12.5px; }
+        .struk-table td { border: none; padding: 3px 0; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #area-cetak-struk, #area-cetak-struk * { visibility: visible; }
+            #area-cetak-struk { position: fixed; left: 0; top: 0; width: 100%; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Sistem Informasi UMKM — Toko Sparepart</h1>
+    <div class="role-box">
+        <span>ID Aktif:</span>
+        <select id="active-role" onchange="terapkanRole(true)">
+            <option value="sales">admin_sales (Input Penjualan)</option>
+            <option value="master">admin_master (Barang, Vendor, Customer)</option>
+            <option value="purchasing">admin_purchasing (Input PO)</option>
+            <option value="admin">super_admin (Semua Menu & Laporan)</option>
+        </select>
+        <span id="role-badge"></span>
+    </div>
+</header>
+
+<nav>
+    <button id="nav-penjualan" class="active" onclick="bukaTab('penjualan', this)">1. Input Penjualan (Struk)</button>
+    <button id="nav-master" onclick="bukaTab('master', this)">2. Master Data (Barang, Vendor, Customer)</button>
+    <button id="nav-pembelian" onclick="bukaTab('pembelian', this)">3. Input Pembelian (PO)</button>
+    <button id="nav-laporan" onclick="bukaTab('laporan', this)">4. Laporan & Stok</button>
+</nav>
+
+<div class="container">
+
+    <!-- 1. INPUT PENJUALAN -->
+    <div id="penjualan" class="tab-content active">
+        <div class="box">
+            <h2>Catat Penjualan Sekaligus (Otomatis Jadi Struk)</h2>
+            <div class="header-form">
+                <div><label>Tanggal Transaksi</label><input type="date" id="so-tgl" required></div>
+                <div class="cari-wrap">
+                    <label>Pelanggan (Customer)</label>
+                    <input type="text" id="so-cust" placeholder="Ketik huruf customer (misal: a)..." autocomplete="off"
+                           onfocus="bukaOpsiCust(this)" oninput="bukaOpsiCust(this)">
+                    <div class="cari-list" id="opsi-so-cust"></div>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:45%">Produk Sparepart</th>
+                        <th style="width:15%" class="angka">Qty</th>
+                        <th style="width:20%" class="angka">Harga Satuan</th>
+                        <th style="width:15%" class="angka">Subtotal</th>
+                        <th style="width:5%">Hapus</th>
+                    </tr>
+                </thead>
+                <tbody id="so-rows"></tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="angka"><strong>GRAND TOTAL PENJUALAN:</strong></td>
+                        <td class="angka"><strong id="so-grand-total">Rp 0</strong></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-add" onclick="tambahBarisJual()">+ Tambah Baris Barang</button>
+                <button type="button" class="btn" onclick="simpanPenjualanBatch()">Simpan & Buat Struk Penjualan</button>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>Riwayat Transaksi Penjualan (Filter Data)</h2>
+            <div class="filter-bar">
+                <div><label>Dari Tanggal</label><input type="date" id="fs-dari" onchange="renderPenjualan()"></div>
+                <div><label>Sampai Tanggal</label><input type="date" id="fs-sampai" onchange="renderPenjualan()"></div>
+                <div><label>Cari Customer / Produk</label><input type="text" id="fs-teks" placeholder="Ketik customer atau barang..." oninput="renderPenjualan()"></div>
+                <div style="flex:0;"><button class="btn btn-outline" onclick="resetFilter('fs')">Reset</button></div>
+            </div>
+            <table>
+                <thead><tr><th>ID</th><th>Tanggal</th><th>Customer</th><th>Produk</th><th class="angka">Qty</th><th class="angka">Total Harga</th><th>Struk</th></tr></thead>
+                <tbody id="tbl-penjualan"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. MASTER DATA -->
+    <div id="master" class="tab-content">
+        <div class="box">
+            <h2>Tambah Vendor Baru</h2>
+            <form class="form-grid" onsubmit="simpanVendorBaru(event)">
+                <div><label>Nama Vendor / Supplier</label><input type="text" id="vd-nama" placeholder="Contoh: PT. SINAR JAYA" required></div>
+                <div><label>Kontak / Telepon</label><input type="text" id="vd-kontak" placeholder="0812xxxx / 021-xxxx"></div>
+                <div><button type="submit" class="btn btn-add">+ Simpan Vendor</button></div>
+            </form>
+            <table>
+                <thead><tr><th>ID Vendor</th><th>Nama Vendor</th><th>Kontak</th></tr></thead>
+                <tbody id="tbl-vendor"></tbody>
+            </table>
+        </div>
+
+        <div class="box">
+            <h2>Tambah Customer Baru</h2>
+            <form class="form-grid" onsubmit="simpanCustomerBaru(event)">
+                <div><label>Nama Customer / Bengkel</label><input type="text" id="cs-nama" placeholder="Contoh: Berkah Motor" required></div>
+                <div><label>No. HP / Telepon</label><input type="text" id="cs-telp" placeholder="0812xxxx"></div>
+                <div><button type="submit" class="btn btn-add">+ Simpan Customer</button></div>
+            </form>
+            <table>
+                <thead><tr><th>ID Customer</th><th>Nama Customer</th><th>Telepon</th></tr></thead>
+                <tbody id="tbl-customer"></tbody>
+            </table>
+        </div>
+
+        <div class="box">
+            <h2>Tambah Beberapa Barang Baru Sekaligus</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Produk</th><th>Harga Beli (Rp)</th><th>Harga Jual (Rp)</th>
+                        <th style="width:90px">ROP</th><th style="width:90px">MSL</th>
+                        <th>Vendor Utama</th><th style="width:60px">Hapus</th>
+                    </tr>
+                </thead>
+                <tbody id="pr-rows"></tbody>
+            </table>
+            <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-add" onclick="tambahBarisProduk()">+ Tambah Baris Barang Baru</button>
+                <button type="button" class="btn" onclick="simpanProdukBatch()">Simpan Semua Barang Baru</button>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>Daftar Barang & Update Harga (Filter Data)</h2>
+            <div class="filter-bar">
+                <div><label>Cari Nama Barang / Vendor</label><input type="text" id="f-prod" placeholder="Ketik nama barang atau vendor..." oninput="renderMasterProduk()"></div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Nama Produk</th><th>Vendor</th>
+                        <th class="angka">Harga Beli (Rp)</th><th class="angka">Harga Jual (Rp)</th>
+                        <th class="angka">ROP / MSL</th><th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tbl-produk"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 3. INPUT PEMBELIAN (PO) -->
+    <div id="pembelian" class="tab-content">
+        <div class="box">
+            <h2>Catat Order Pembelian Sekaligus (Purchasing Order)</h2>
+            <div class="header-form">
+                <div><label>Tanggal PO & Barang Tiba</label><input type="date" id="po-tgl" required></div>
+                <div class="cari-wrap">
+                    <label>Vendor / Supplier</label>
+                    <input type="text" id="po-vend" placeholder="Ketik huruf vendor (misal: p atau c)..." autocomplete="off"
+                           onfocus="bukaOpsiVend(this)" oninput="bukaOpsiVend(this)">
+                    <div class="cari-list" id="opsi-po-vend"></div>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:45%">Produk Sparepart</th>
+                        <th style="width:15%" class="angka">Qty Masuk</th>
+                        <th style="width:20%" class="angka">Harga Beli</th>
+                        <th style="width:15%" class="angka">Subtotal</th>
+                        <th style="width:5%">Hapus</th>
+                    </tr>
+                </thead>
+                <tbody id="po-rows"></tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="angka"><strong>GRAND TOTAL PEMBELIAN (PO):</strong></td>
+                        <td class="angka"><strong id="po-grand-total">Rp 0</strong></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-add" onclick="tambahBarisBeli()">+ Tambah Baris Barang</button>
+                <button type="button" class="btn" onclick="simpanPembelianBatch()">Simpan & Buat Bukti Order (PO)</button>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>Riwayat Pembelian / Order Masuk (Filter Data)</h2>
+            <div class="filter-bar">
+                <div><label>Dari Tanggal</label><input type="date" id="fp-dari" onchange="renderPembelian()"></div>
+                <div><label>Sampai Tanggal</label><input type="date" id="fp-sampai" onchange="renderPembelian()"></div>
+                <div><label>Cari Vendor / Produk</label><input type="text" id="fp-teks" placeholder="Ketik vendor atau barang..." oninput="renderPembelian()"></div>
+                <div style="flex:0;"><button class="btn btn-outline" onclick="resetFilter('fp')">Reset</button></div>
+            </div>
+            <table>
+                <thead><tr><th>ID</th><th>Tanggal PO</th><th>Vendor</th><th>Produk</th><th class="angka">Qty Masuk</th><th class="angka">Harga Beli</th><th>Struk</th></tr></thead>
+                <tbody id="tbl-pembelian"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 4. LAPORAN & STOK -->
+    <div id="laporan" class="tab-content">
+        <div class="cards">
+            <div class="card"><small>Total Omzet Penjualan</small><h3 id="sum-omzet">Rp 0</h3></div>
+            <div class="card"><small>Total Keuntungan Bersih</small><h3 id="sum-laba">Rp 0</h3></div>
+            <div class="card"><small>Total Nilai Modal Persediaan</small><h3 id="sum-modal">Rp 0</h3></div>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h3>Grafik Omzet vs Keuntungan per Produk</h3>
+                <small>Perbandingan total penjualan dan laba bersih tiap sparepart</small>
+                <div class="chart-canvas-wrap"><canvas id="chart-omzet-laba"></canvas></div>
+                <div class="chart-legend">
+                    <span class="legend-item"><span class="legend-dot" style="background:#1b365d;"></span>Omzet Penjualan</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#0f766e;"></span>Keuntungan Bersih</span>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Grafik Stok Saat Ini vs Batas ROP &amp; MSL</h3>
+                <small>Analisis posisi stok terhadap titik pesan ulang (ROP) dan batas maksimum (MSL)</small>
+                <div class="chart-canvas-wrap"><canvas id="chart-stok-rop"></canvas></div>
+                <div class="chart-legend">
+                    <span class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span>Stok Aman</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>Perlu PO (ROP)</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span>Over Stok</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#334155;"></span>Garis ROP</span>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Grafik Tren Omzet Penjualan per Tanggal</h3>
+                <small>Pergerakan total penjualan harian untuk melihat tren permintaan</small>
+                <div class="chart-canvas-wrap"><canvas id="chart-tren-sales"></canvas></div>
+                <div class="chart-legend">
+                    <span class="legend-item"><span class="legend-dot" style="background:#2e6b9e;"></span>Omzet Harian (Rp)</span>
+                </div>
+            </div>
+        </div>
+        <div class="box">
+            <h2>Laporan Akunting Otomatis (v_akunting)</h2>
+            <div class="filter-bar">
+                <div><label>Cari Nama Produk</label><input type="text" id="f-akunting" placeholder="Ketik nama produk..." oninput="renderAkunting()"></div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th><th>Nama Produk</th><th class="angka">Qty Jual</th>
+                        <th class="angka">Total Harga Beli</th><th class="angka">Total Harga Jual</th>
+                        <th class="angka">Keuntungan</th><th class="angka">Stok</th><th class="angka">Modal Tersedia</th>
+                    </tr>
+                </thead>
+                <tbody id="tbl-akunting"></tbody>
+            </table>
+        </div>
+        <div class="box">
+            <h2>Monitoring Batas Stok (v_inventory_info)</h2>
+            <div class="filter-bar">
+                <div><label>Cari Produk / Kondisi (Aman, ROP, Over Stok)</label><input type="text" id="f-inv" placeholder="Ketik produk atau status..." oninput="renderInventory()"></div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th><th>Nama Produk</th><th class="angka">Stok Saat Ini</th>
+                        <th>Status Kondisi</th><th class="angka">ROP</th><th class="angka">MSL</th>
+                    </tr>
+                </thead>
+                <tbody id="tbl-inventory"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- POPUP MODAL STRUK -->
+<div class="modal-bg" id="modal-struk">
+    <div class="struk-box">
+        <div class="struk-area" id="area-cetak-struk"></div>
+        <div style="margin-top: 14px; display: flex; gap: 10px;">
+            <button class="btn" onclick="window.print()">Cetak / Print Struk</button>
+            <button class="btn btn-outline" onclick="tutupStruk()">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("so-tgl").value = today;
+    document.getElementById("po-tgl").value = today;
+
+    // Data awal cadangan agar 'a' -> Alim Motor / Air Motor dan 'p' -> Piston tetap muncul meski DB belum terisi/terhubung
+    const FALLBACK_DATA = {
+        customers: [
+            { id_Cust: 1, Nama_Cust: "Alim Motor", Telepon: "081211110001" },
+            { id_Cust: 2, Nama_Cust: "Niki Motor", Telepon: "081211110002" },
+            { id_Cust: 3, Nama_Cust: "Air Motor", Telepon: "081211110003" },
+            { id_Cust: 4, Nama_Cust: "Yong Motor", Telepon: "081211110004" }
+        ],
+        vendors: [
+            { No_Vendor: 1, Vendor: "PT. IZUMI", Kontak: "021-5550101" },
+            { No_Vendor: 2, Vendor: "PT. ASTRA OTOPARTS", Kontak: "021-5550102" },
+            { No_Vendor: 3, Vendor: "CV. MAJU MOTOR", Kontak: "021-5550103" }
+        ],
+        produk: [
+            { id_produk: 1, Produk: "Piston", Harga_Beli: 90000, Harga_Jual: 108000, ROP: 5, MSL: 100, No_Vendor: 1, Vendor: "PT. IZUMI" },
+            { id_produk: 2, Produk: "Gear", Harga_Beli: 50000, Harga_Jual: 60000, ROP: 5, MSL: 100, No_Vendor: 2, Vendor: "PT. ASTRA OTOPARTS" },
+            { id_produk: 3, Produk: "Ban", Harga_Beli: 300000, Harga_Jual: 360000, ROP: 5, MSL: 80, No_Vendor: 2, Vendor: "PT. ASTRA OTOPARTS" },
+            { id_produk: 4, Produk: "Oli", Harga_Beli: 50000, Harga_Jual: 60000, ROP: 5, MSL: 100, No_Vendor: 3, Vendor: "CV. MAJU MOTOR" }
+        ],
+        akunting: [
+            { no_produk: 1, nama_produk: "Piston", qty_jual: 12, total_harga_beli: 1080000, total_harga_jual: 1296000, keuntungan: 216000, stok: 18, modal_tersedia: 1620000 },
+            { no_produk: 2, nama_produk: "Gear", qty_jual: 15, total_harga_beli: 750000, total_harga_jual: 900000, keuntungan: 150000, stok: 4, modal_tersedia: 200000 },
+            { no_produk: 3, nama_produk: "Ban", qty_jual: 6, total_harga_beli: 1800000, total_harga_jual: 2160000, keuntungan: 360000, stok: 14, modal_tersedia: 4200000 },
+            { no_produk: 4, nama_produk: "Oli", qty_jual: 25, total_harga_beli: 1250000, total_harga_jual: 1500000, keuntungan: 250000, stok: 110, modal_tersedia: 5500000 }
+        ],
+        inventory: [
+            { no_produk: 1, nama_produk: "Piston", stok: 18, kondisi: "Aman", rop: 5, msl: 100 },
+            { no_produk: 2, nama_produk: "Gear", stok: 4, kondisi: "ROP", rop: 5, msl: 100 },
+            { no_produk: 3, nama_produk: "Ban", stok: 14, kondisi: "Aman", rop: 5, msl: 80 },
+            { no_produk: 4, nama_produk: "Oli", stok: 110, kondisi: "Over Stok", rop: 5, msl: 100 }
+        ],
+        penjualan: [
+            { id: 1, tanggal: "2026-12-04", Nama_Cust: "Alim Motor", nama_produk: "Piston", qty: 5, total_harga_jual: 540000 },
+            { id: 2, tanggal: "2026-12-05", Nama_Cust: "Niki Motor", nama_produk: "Gear", qty: 10, total_harga_jual: 600000 },
+            { id: 3, tanggal: "2026-12-06", Nama_Cust: "Air Motor", nama_produk: "Ban", qty: 4, total_harga_jual: 1440000 },
+            { id: 4, tanggal: "2026-12-07", Nama_Cust: "Yong Motor", nama_produk: "Oli", qty: 15, total_harga_jual: 900000 },
+            { id: 5, tanggal: "2026-12-08", Nama_Cust: "Alim Motor", nama_produk: "Piston", qty: 7, total_harga_jual: 756000 }
+        ],
+        pembelian: []
+    };
+
+    let rawData = {
+        akunting: [],
+        inventory: [],
+        penjualan: [],
+        pembelian: [],
+        produk: [...FALLBACK_DATA.produk],
+        customers: [...FALLBACK_DATA.customers],
+        vendors: [...FALLBACK_DATA.vendors]
+    };
+
+    const getCustId   = (c) => c.id_Cust ?? c.id_cust ?? c.id;
+    const getCustNama = (c) => String(c.Nama_Cust ?? c.nama_cust ?? c.customer ?? "");
+    const getVendId   = (v) => v.No_Vendor ?? v.no_vendor ?? v.id_vendor ?? v.id;
+    const getVendNama = (v) => String(v.Vendor ?? v.vendor ?? v.nama_vendor ?? "");
+    const getProdId   = (p) => p.id_produk ?? p.id;
+    const getProdNama = (p) => String(p.Produk ?? p.produk ?? p.nama_produk ?? "");
+    const getProdBeli = (p) => Number(p.Harga_Beli ?? p.harga_beli ?? 0);
+    const getProdJual = (p) => Number(p.Harga_Jual ?? p.harga_jual ?? 0);
+
+    const ROLE_ACCESS = {
+        sales:      { tabs: ["penjualan"], defaultTab: "penjualan", label: "Akses: Penjualan" },
+        master:     { tabs: ["master"], defaultTab: "master", label: "Akses: Master Data" },
+        purchasing: { tabs: ["pembelian"], defaultTab: "pembelian", label: "Akses: Purchasing (PO)" },
+        admin:      { tabs: ["penjualan", "master", "pembelian", "laporan"], defaultTab: "penjualan", label: "Akses: Penuh" }
+    };
+
+    const TAB_BTN_MAP = {
+        penjualan: "nav-penjualan",
+        master:    "nav-master",
+        pembelian: "nav-pembelian",
+        laporan:   "nav-laporan"
+    };
+
+    function getRole() { return document.getElementById("active-role").value; }
+    function bolehAkses(tabId) { return ROLE_ACCESS[getRole()].tabs.includes(tabId); }
+
+    function terapkanRole(pindahTabOtomatis = false) {
+        const role = getRole();
+        const cfg  = ROLE_ACCESS[role];
+        document.getElementById("role-badge").textContent = `(${cfg.label})`;
+
+        Object.entries(TAB_BTN_MAP).forEach(([tabId, btnId]) => {
+            const btn = document.getElementById(btnId);
+            const allowed = cfg.tabs.includes(tabId);
+            btn.disabled = !allowed;
+            btn.style.display = allowed ? "inline-block" : "none";
+        });
+
+        const tabAktif = document.querySelector(".tab-content.active");
+        if (pindahTabOtomatis || !tabAktif || !cfg.tabs.includes(tabAktif.id)) {
+            bukaTab(cfg.defaultTab, document.getElementById(TAB_BTN_MAP[cfg.defaultTab]), true);
+        }
+    }
+
+    function bukaTab(idTab, btn, bypassCheck = false) {
+        if (!bypassCheck && !bolehAkses(idTab)) return alert("ID aktif Anda tidak memiliki akses ke menu ini!");
+        document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+        document.querySelectorAll("nav button").forEach(el => el.classList.remove("active"));
+        document.getElementById(idTab).classList.add("active");
+        if (btn) btn.classList.add("active");
+        if (idTab === "laporan") setTimeout(renderSemuaGrafik, 30);
+    }
+
+    async function loadAllData() {
+        try {
+            const res = await fetch("api.php?action=get_all");
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
+            if (data && typeof data === "object") {
+                rawData.akunting  = Array.isArray(data.akunting) ? data.akunting : [...FALLBACK_DATA.akunting];
+                rawData.inventory = Array.isArray(data.inventory) ? data.inventory : [...FALLBACK_DATA.inventory];
+                rawData.penjualan = Array.isArray(data.penjualan) ? data.penjualan : [...FALLBACK_DATA.penjualan];
+                rawData.pembelian = Array.isArray(data.pembelian) ? data.pembelian : [];
+                rawData.produk    = (Array.isArray(data.produk) && data.produk.length > 0) ? data.produk : [...FALLBACK_DATA.produk];
+                rawData.customers = (Array.isArray(data.customers) && data.customers.length > 0) ? data.customers : [...FALLBACK_DATA.customers];
+                rawData.vendors   = (Array.isArray(data.vendors) && data.vendors.length > 0) ? data.vendors : [...FALLBACK_DATA.vendors];
+            }
+        } catch (err) {
+            console.warn("Memakai data awal karena api.php belum merespons:", err);
+        }
+
+        let omzet = 0, laba = 0, modal = 0;
+        (rawData.akunting || []).forEach(r => {
+            omzet += Number(r.total_harga_jual || 0);
+            laba  += Number(r.keuntungan || 0);
+            modal += Number(r.modal_tersedia || 0);
+        });
+        document.getElementById("sum-omzet").textContent = rp(omzet);
+        document.getElementById("sum-laba").textContent  = rp(laba);
+        document.getElementById("sum-modal").textContent = rp(modal);
+
+        renderAkunting();
+        renderInventory();
+        renderPenjualan();
+        renderPembelian();
+        renderMasterVendor();
+        renderMasterCustomer();
+        renderMasterProduk();
+        renderSemuaGrafik();
+    }
+
+    function tutupSemuaOpsi(kecualiEl = null) {
+        document.querySelectorAll(".cari-list").forEach(el => {
+            if (el !== kecualiEl) el.classList.remove("show");
+        });
+    }
+
+    document.addEventListener("mousedown", (e) => {
+        if (!e.target.closest(".cari-wrap")) tutupSemuaOpsi();
+    });
+
+    function bukaOpsiCust(inputEl) {
+        const box = document.getElementById("opsi-so-cust");
+        tutupSemuaOpsi(box);
+        const q = inputEl.value.trim().toLowerCase();
+        const list = (rawData.customers || []).filter(c => getCustNama(c).toLowerCase().includes(q));
+        box.innerHTML = "";
+
+        if (list.length === 0) {
+            const div = document.createElement("div");
+            div.className = "cari-item";
+            div.textContent = "Tidak ada customer cocok";
+            box.appendChild(div);
+        } else {
+            list.forEach(c => {
+                const nama = getCustNama(c);
+                const div = document.createElement("div");
+                div.className = "cari-item";
+                div.textContent = nama;
+                div.addEventListener("mousedown", (ev) => {
+                    ev.preventDefault();
+                    inputEl.value = nama;
+                    box.classList.remove("show");
+                });
+                box.appendChild(div);
+            });
+        }
+        box.classList.add("show");
+    }
+
+    function bukaOpsiVend(inputEl, targetListId = "opsi-po-vend") {
+        const box = document.getElementById(targetListId);
+        tutupSemuaOpsi(box);
+        const q = inputEl.value.trim().toLowerCase();
+        const list = (rawData.vendors || []).filter(v => getVendNama(v).toLowerCase().includes(q));
+        box.innerHTML = "";
+
+        if (list.length === 0) {
+            const div = document.createElement("div");
+            div.className = "cari-item";
+            div.textContent = "Tidak ada vendor cocok";
+            box.appendChild(div);
+        } else {
+            list.forEach(v => {
+                const nama = getVendNama(v);
+                const div = document.createElement("div");
+                div.className = "cari-item";
+                div.textContent = nama;
+                div.addEventListener("mousedown", (ev) => {
+                    ev.preventDefault();
+                    inputEl.value = nama;
+                    box.classList.remove("show");
+                });
+                box.appendChild(div);
+            });
+        }
+        box.classList.add("show");
+    }
+
+    function bukaOpsiBarang(inputEl, mode) {
+        const box = inputEl.parentElement.querySelector(".cari-list");
+        tutupSemuaOpsi(box);
+        const q = inputEl.value.trim().toLowerCase();
+        const list = (rawData.produk || []).filter(p => getProdNama(p).toLowerCase().includes(q));
+        box.innerHTML = "";
+
+        if (list.length === 0) {
+            const div = document.createElement("div");
+            div.className = "cari-item";
+            div.textContent = "Tidak ada barang cocok";
+            box.appendChild(div);
+        } else {
+            list.forEach(p => {
+                const nama = getProdNama(p);
+                const harga = mode === "jual" ? getProdJual(p) : getProdBeli(p);
+                const label = `${nama} (${rp(harga)})`;
+                const div = document.createElement("div");
+                div.className = "cari-item";
+                div.textContent = label;
+                div.addEventListener("mousedown", (ev) => {
+                    ev.preventDefault();
+                    inputEl.value = label;
+                    box.classList.remove("show");
+                    if (mode === "jual") hitungBarisJual(inputEl);
+                    if (mode === "beli") hitungBarisBeli(inputEl);
+                });
+                box.appendChild(div);
+            });
+        }
+        box.classList.add("show");
+    }
+
+    function cariProdukObj(teks) {
+        const q = teks.trim().toLowerCase();
+        if (!q) return null;
+        return (rawData.produk || []).find(p => {
+            const nama = getProdNama(p).toLowerCase();
+            const lJual = `${getProdNama(p)} (${rp(getProdJual(p))})`.toLowerCase();
+            const lBeli = `${getProdNama(p)} (${rp(getProdBeli(p))})`.toLowerCase();
+            return nama === q || lJual === q || lBeli === q || nama.startsWith(q);
+        }) || null;
+    }
+
+    function renderAkunting() {
+        const q = document.getElementById("f-akunting").value.toLowerCase();
+        const filtered = (rawData.akunting || []).filter(r => String(r.nama_produk || "").toLowerCase().includes(q));
+        document.getElementById("tbl-akunting").innerHTML = filtered.map(r => `
+            <tr>
+                <td>${r.no_produk}</td><td>${r.nama_produk}</td><td class="angka">${r.qty_jual}</td>
+                <td class="angka">${rp(r.total_harga_beli)}</td><td class="angka">${rp(r.total_harga_jual)}</td>
+                <td class="angka">${rp(r.keuntungan)}</td><td class="angka">${r.stok}</td>
+                <td class="angka">${rp(r.modal_tersedia)}</td>
+            </tr>`).join("");
+    }
+
+    function renderInventory() {
+        const q = document.getElementById("f-inv").value.toLowerCase();
+        const filtered = (rawData.inventory || []).filter(r => String(r.nama_produk || "").toLowerCase().includes(q) || String(r.kondisi || "").toLowerCase().includes(q));
+        document.getElementById("tbl-inventory").innerHTML = filtered.map(r => {
+            const cls = r.kondisi === "ROP" ? "badge-rop" : (r.kondisi === "Over Stok" ? "badge-over" : "badge-aman");
+            return `<tr>
+                <td>${r.no_produk}</td><td>${r.nama_produk}</td><td class="angka">${r.stok}</td>
+                <td><span class="badge ${cls}">${r.kondisi}</span></td>
+                <td class="angka">${r.rop}</td><td class="angka">${r.msl}</td>
+            </tr>`;
+        }).join("");
+    }
+
+    function renderPenjualan() {
+        const dari   = document.getElementById("fs-dari").value;
+        const sampai = document.getElementById("fs-sampai").value;
+        const teks   = document.getElementById("fs-teks").value.toLowerCase();
+        const filtered = (rawData.penjualan || []).filter(s => {
+            if (dari && s.tanggal < dari) return false;
+            if (sampai && s.tanggal > sampai) return false;
+            if (teks && !String(s.Nama_Cust || "").toLowerCase().includes(teks) && !String(s.nama_produk || "").toLowerCase().includes(teks)) return false;
+            return true;
+        });
+        document.getElementById("tbl-penjualan").innerHTML = filtered.map(s => {
+            const hargaSatuan = Number(s.total_harga_jual) / Number(s.qty || 1);
+            return `<tr>
+                <td>${s.id}</td><td>${s.tanggal}</td><td>${s.Nama_Cust}</td><td>${s.nama_produk}</td>
+                <td class="angka">${s.qty}</td><td class="angka">${rp(s.total_harga_jual)}</td>
+                <td><button class="btn btn-sm btn-outline" onclick='bukaStruk("STRUK PENJUALAN", "${s.tanggal}", "Customer: ${s.Nama_Cust}", [{nama:"${s.nama_produk}", qty:${s.qty}, harga:${hargaSatuan}}])'>Struk</button></td>
+            </tr>`;
+        }).join("");
+    }
+
+    function renderPembelian() {
+        const dari   = document.getElementById("fp-dari").value;
+        const sampai = document.getElementById("fp-sampai").value;
+        const teks   = document.getElementById("fp-teks").value.toLowerCase();
+        const filtered = (rawData.pembelian || []).filter(p => {
+            if (dari && p["Tanggal PO"] < dari) return false;
+            if (sampai && p["Tanggal PO"] > sampai) return false;
+            if (teks && !String(p.Vendor || "").toLowerCase().includes(teks) && !String(p["Nama Produk"] || "").toLowerCase().includes(teks)) return false;
+            return true;
+        });
+        document.getElementById("tbl-pembelian").innerHTML = filtered.map(p => `
+            <tr>
+                <td>${p.id}</td><td>${p["Tanggal PO"]}</td><td>${p.Vendor}</td><td>${p["Nama Produk"]}</td>
+                <td class="angka">${p.Qty}</td><td class="angka">${rp(p["Harga Beli"])}</td>
+                <td><button class="btn btn-sm btn-outline" onclick='bukaStruk("BUKTI ORDER PEMBELIAN", "${p["Tanggal PO"]}", "Vendor: ${p.Vendor}", [{nama:"${p["Nama Produk"]}", qty:${p.Qty}, harga:${Number(p["Harga Beli"])}}])'>Struk</button></td>
+            </tr>`).join("");
+    }
+
+    function renderMasterVendor() {
+        document.getElementById("tbl-vendor").innerHTML = (rawData.vendors || []).map(v => `
+            <tr><td>${getVendId(v)}</td><td><strong>${getVendNama(v)}</strong></td><td>${v.Kontak || "-"}</td></tr>
+        `).join("");
+    }
+
+    function renderMasterCustomer() {
+        document.getElementById("tbl-customer").innerHTML = (rawData.customers || []).map(c => `
+            <tr><td>${getCustId(c)}</td><td><strong>${getCustNama(c)}</strong></td><td>${c.Telepon || "-"}</td></tr>
+        `).join("");
+    }
+
+    function renderMasterProduk() {
+        const q = document.getElementById("f-prod").value.toLowerCase();
+        const filtered = (rawData.produk || []).filter(p => getProdNama(p).toLowerCase().includes(q) || String(p.Vendor || "").toLowerCase().includes(q));
+        document.getElementById("tbl-produk").innerHTML = filtered.map(p => {
+            const id = getProdId(p);
+            return `<tr>
+                <td>${id}</td><td><strong>${getProdNama(p)}</strong></td><td>${p.Vendor || "-"}</td>
+                <td class="angka"><input type="number" id="beli-${id}" value="${getProdBeli(p)}" style="width:120px; text-align:right;"></td>
+                <td class="angka"><input type="number" id="jual-${id}" value="${getProdJual(p)}" style="width:120px; text-align:right;"></td>
+                <td class="angka">${p.ROP} / ${p.MSL}</td>
+                <td><button class="btn btn-sm" onclick="updateHarga(${id})">Simpan Harga</button></td>
+            </tr>`;
+        }).join("");
+    }
+
+    function resetFilter(prefix) {
+        document.getElementById(`${prefix}-dari`).value = "";
+        document.getElementById(`${prefix}-sampai`).value = "";
+        document.getElementById(`${prefix}-teks`).value = "";
+        prefix === "fs" ? renderPenjualan() : renderPembelian();
+    }
+
+    function tambahBarisJual() {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td class="cari-wrap">
+                <input type="text" class="so-prod" placeholder="Ketik huruf barang (misal: p, b)..." autocomplete="off"
+                       onfocus="bukaOpsiBarang(this, 'jual')" oninput="bukaOpsiBarang(this, 'jual'); hitungBarisJual(this)">
+                <div class="cari-list"></div>
+            </td>
+            <td><input type="number" class="so-qty" min="1" value="1" style="text-align:right;" oninput="hitungBarisJual(this)"></td>
+            <td class="angka so-harga">Rp 0</td>
+            <td class="angka so-sub" data-sub="0">Rp 0</td>
+            <td><button type="button" class="btn btn-del" onclick="hapusBaris(this, 'jual')">X</button></td>
+        `;
+        document.getElementById("so-rows").appendChild(tr);
+    }
+
+    function hitungBarisJual(el) {
+        const tr = el.closest("tr");
+        const prod = cariProdukObj(tr.querySelector(".so-prod").value);
+        const qty  = Number(tr.querySelector(".so-qty").value || 0);
+        const harga = prod ? getProdJual(prod) : 0;
+        const sub   = harga * qty;
+        tr.querySelector(".so-harga").textContent = rp(harga);
+        const tdSub = tr.querySelector(".so-sub");
+        tdSub.textContent = rp(sub);
+        tdSub.dataset.sub = sub;
+        hitungTotalJual();
+    }
+
+    function hitungTotalJual() {
+        let total = 0;
+        document.querySelectorAll("#so-rows .so-sub").forEach(td => total += Number(td.dataset.sub || 0));
+        document.getElementById("so-grand-total").textContent = rp(total);
+    }
+
+    async function simpanPenjualanBatch() {
+        if (!bolehAkses("penjualan")) return alert("Hanya akun admin_sales atau super_admin yang bisa input penjualan!");
+        const tgl = document.getElementById("so-tgl").value;
+        const custNama = document.getElementById("so-cust").value.trim().toLowerCase();
+        const cust = (rawData.customers || []).find(c => getCustNama(c).toLowerCase() === custNama || getCustNama(c).toLowerCase().includes(custNama));
+        if (!cust || !custNama) return alert("Pilih atau ketik nama customer yang ada di daftar!");
+
+        const items = [], itemsStruk = [];
+        for (const tr of document.querySelectorAll("#so-rows tr")) {
+            const prod = cariProdukObj(tr.querySelector(".so-prod").value);
+            const qty  = Number(tr.querySelector(".so-qty").value || 0);
+            if (!prod || qty <= 0) return alert("Pastikan semua baris produk valid dan Qty > 0!");
+            items.push({ product_id: getProdId(prod), qty });
+            itemsStruk.push({ nama: getProdNama(prod), qty, harga: getProdJual(prod) });
+        }
+
+        const res = await fetch("api.php?action=add_sales_batch", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tanggal: tgl, customer_id: getCustId(cust), items })
+        });
+        const hasil = await res.json();
+        if (hasil.status === "ok") {
+            bukaStruk("STRUK PENJUALAN", tgl, `Customer: ${getCustNama(cust)}`, itemsStruk);
+            document.getElementById("so-cust").value = "";
+            document.getElementById("so-rows").innerHTML = "";
+            tambahBarisJual(); hitungTotalJual(); loadAllData();
+        } else alert("Gagal menyimpan transaksi penjualan.");
+    }
+
+    function tambahBarisBeli() {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td class="cari-wrap">
+                <input type="text" class="po-prod" placeholder="Ketik huruf barang (misal: p, b)..." autocomplete="off"
+                       onfocus="bukaOpsiBarang(this, 'beli')" oninput="bukaOpsiBarang(this, 'beli'); hitungBarisBeli(this)">
+                <div class="cari-list"></div>
+            </td>
+            <td><input type="number" class="po-qty" min="1" value="1" style="text-align:right;" oninput="hitungBarisBeli(this)"></td>
+            <td class="angka po-harga">Rp 0</td>
+            <td class="angka po-sub" data-sub="0">Rp 0</td>
+            <td><button type="button" class="btn btn-del" onclick="hapusBaris(this, 'beli')">X</button></td>
+        `;
+        document.getElementById("po-rows").appendChild(tr);
+    }
+
+    function hitungBarisBeli(el) {
+        const tr = el.closest("tr");
+        const prod = cariProdukObj(tr.querySelector(".po-prod").value);
+        const qty  = Number(tr.querySelector(".po-qty").value || 0);
+        const harga = prod ? getProdBeli(prod) : 0;
+        const sub   = harga * qty;
+        tr.querySelector(".po-harga").textContent = rp(harga);
+        const tdSub = tr.querySelector(".po-sub");
+        tdSub.textContent = rp(sub);
+        tdSub.dataset.sub = sub;
+        hitungTotalBeli();
+    }
+
+    function hitungTotalBeli() {
+        let total = 0;
+        document.querySelectorAll("#po-rows .po-sub").forEach(td => total += Number(td.dataset.sub || 0));
+        document.getElementById("po-grand-total").textContent = rp(total);
+    }
+
+    async function simpanPembelianBatch() {
+        if (!bolehAkses("pembelian")) return alert("Hanya akun admin_purchasing atau super_admin yang bisa input PO!");
+        const tgl = document.getElementById("po-tgl").value;
+        const vendNama = document.getElementById("po-vend").value.trim().toLowerCase();
+        const vend = (rawData.vendors || []).find(v => getVendNama(v).toLowerCase() === vendNama || getVendNama(v).toLowerCase().includes(vendNama));
+        if (!vend || !vendNama) return alert("Pilih atau ketik nama vendor yang ada di daftar!");
+
+        const items = [], itemsStruk = [];
+        for (const tr of document.querySelectorAll("#po-rows tr")) {
+            const prod = cariProdukObj(tr.querySelector(".po-prod").value);
+            const qty  = Number(tr.querySelector(".po-qty").value || 0);
+            if (!prod || qty <= 0) return alert("Pastikan semua baris produk valid dan Qty > 0!");
+            items.push({ product_id: getProdId(prod), qty });
+            itemsStruk.push({ nama: getProdNama(prod), qty, harga: getProdBeli(prod) });
+        }
+
+        const res = await fetch("api.php?action=add_purchase_batch", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tanggal: tgl, vendor_id: getVendId(vend), items })
+        });
+        const hasil = await res.json();
+        if (hasil.status === "ok") {
+            bukaStruk("BUKTI ORDER PEMBELIAN", tgl, `Vendor: ${getVendNama(vend)}`, itemsStruk);
+            document.getElementById("po-vend").value = "";
+            document.getElementById("po-rows").innerHTML = "";
+            tambahBarisBeli(); hitungTotalBeli(); loadAllData();
+        } else alert("Gagal menyimpan order pembelian.");
+    }
+
+    async function simpanVendorBaru(e) {
+        e.preventDefault();
+        if (!bolehAkses("master")) return alert("Hanya akun admin_master atau super_admin yang bisa tambah vendor!");
+        const res = await fetch("api.php?action=add_vendor", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ vendor: document.getElementById("vd-nama").value.trim(), kontak: document.getElementById("vd-kontak").value.trim() })
+        });
+        const hasil = await res.json();
+        if (hasil.status === "ok") { alert("Vendor baru berhasil ditambahkan!"); e.target.reset(); loadAllData(); }
+        else alert("Gagal menambah vendor.");
+    }
+
+    async function simpanCustomerBaru(e) {
+        e.preventDefault();
+        if (!bolehAkses("master")) return alert("Hanya akun admin_master atau super_admin yang bisa tambah customer!");
+        const res = await fetch("api.php?action=add_customer", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nama_cust: document.getElementById("cs-nama").value.trim(), telepon: document.getElementById("cs-telp").value.trim() })
+        });
+        const hasil = await res.json();
+        if (hasil.status === "ok") { alert("Customer baru berhasil ditambahkan!"); e.target.reset(); loadAllData(); }
+        else alert("Gagal menambah customer.");
+    }
+
+    function tambahBarisProduk() {
+        const rowNum = document.querySelectorAll("#pr-rows tr").length + 1;
+        const listId = `opsi-pr-vend-${rowNum}-${Date.now()}`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><input type="text" class="pr-nama" placeholder="Nama produk baru..."></td>
+            <td><input type="number" class="pr-beli" min="0" placeholder="0"></td>
+            <td><input type="number" class="pr-jual" min="0" placeholder="0"></td>
+            <td><input type="number" class="pr-rop" min="0" value="5"></td>
+            <td><input type="number" class="pr-msl" min="1" value="100"></td>
+            <td class="cari-wrap">
+                <input type="text" id="pr-vend-inp-${rowNum}" class="pr-vend" placeholder="Ketik huruf vendor..." autocomplete="off"
+                       onfocus="bukaOpsiVend(this, '${listId}')" oninput="bukaOpsiVend(this, '${listId}')">
+                <div class="cari-list" id="${listId}"></div>
+            </td>
+            <td><button type="button" class="btn btn-del" onclick="hapusBaris(this, 'prod')">X</button></td>
+        `;
+        document.getElementById("pr-rows").appendChild(tr);
+    }
+
+    async function simpanProdukBatch() {
+        if (!bolehAkses("master")) return alert("Hanya akun admin_master atau super_admin yang bisa tambah barang!");
+        const items = [];
+        for (const tr of document.querySelectorAll("#pr-rows tr")) {
+            const nama = tr.querySelector(".pr-nama").value.trim();
+            const beli = Number(tr.querySelector(".pr-beli").value || 0);
+            const jual = Number(tr.querySelector(".pr-jual").value || 0);
+            const rop  = Number(tr.querySelector(".pr-rop").value || 0);
+            const msl  = Number(tr.querySelector(".pr-msl").value || 0);
+            const vendNama = tr.querySelector(".pr-vend").value.trim().toLowerCase();
+            const vend = (rawData.vendors || []).find(v => getVendNama(v).toLowerCase() === vendNama || getVendNama(v).toLowerCase().includes(vendNama));
+            if (!nama || !vend || !vendNama) return alert("Pastikan nama produk dan vendor valid di semua baris!");
+            items.push({ nama, harga_beli: beli, harga_jual: jual, rop, msl, vendor_id: getVendId(vend) });
+        }
+        const res = await fetch("api.php?action=add_product_batch", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ items })
+        });
+        const hasil = await res.json();
+        if (hasil.status === "ok") {
+            alert(`${items.length} barang baru berhasil disimpan!`);
+            document.getElementById("pr-rows").innerHTML = "";
+            tambahBarisProduk(); loadAllData();
+        } else alert("Gagal menyimpan barang baru.");
+    }
+
+    function hapusBaris(btn, tipe) {
+        btn.closest("tr").remove();
+        if (tipe === "jual") hitungTotalJual();
+        if (tipe === "beli") hitungTotalBeli();
+    }
+
+    async function updateHarga(idProduk) {
+        if (!bolehAkses("master")) return alert("Hanya akun admin_master atau super_admin yang bisa update harga!");
+        const res = await fetch("api.php?action=update_price", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                id_produk: idProduk,
+                harga_beli: document.getElementById(`beli-${idProduk}`).value,
+                harga_jual: document.getElementById(`jual-${idProduk}`).value
+            })
+        });
+        const hasil = await res.json();
+        if (hasil.status === "ok") { alert("Harga berhasil diperbarui!"); loadAllData(); }
+    }
+
+    function bukaStruk(judul, tanggal, pihak, items) {
+        let total = 0;
+        const rowsHtml = items.map(it => {
+            const sub = it.qty * it.harga;
+            total += sub;
+            return `<tr><td colspan="2"><strong>${it.nama}</strong></td></tr><tr><td>${it.qty} x ${rp(it.harga)}</td><td style="text-align:right;">${rp(sub)}</td></tr>`;
+        }).join("");
+        document.getElementById("area-cetak-struk").innerHTML = `
+            <div class="struk-center"><strong>TOKO SPAREPART MOTOR</strong><br><small>${judul}</small></div>
+            <div class="struk-line"></div>
+            <div>Tanggal : ${tanggal}</div><div>${pihak}</div>
+            <div class="struk-line"></div>
+            <table class="struk-table">${rowsHtml}</table>
+            <div class="struk-line"></div>
+            <table class="struk-table"><tr><td><strong>TOTAL</strong></td><td style="text-align:right;"><strong>${rp(total)}</strong></td></tr></table>
+            <div class="struk-line"></div>
+            <div class="struk-center"><small>Terima kasih atas kepercayaan Anda</small></div>
+        `;
+        document.getElementById("modal-struk").classList.add("show");
+    }
+
+    function tutupStruk() { document.getElementById("modal-struk").classList.remove("show"); }
+
+
+    function formatSingkat(n) {
+        const num = Number(n || 0);
+        if (num >= 1000000) return (num / 1000000).toFixed(1).replace(".0", "") + " jt";
+        if (num >= 1000) return Math.round(num / 1000) + " rb";
+        return String(num);
+    }
+
+    function siapkanCanvas(idCanvas) {
+        const canvas = document.getElementById(idCanvas);
+        if (!canvas) return null;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = Math.max(240, Math.floor(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+    }
+
+    function gambarKosong(ctx, w, h, pesan) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "13px Segoe UI, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pesan, w / 2, h / 2);
+    }
+
+    function renderGrafikOmzetLaba() {
+        const s = siapkanCanvas("chart-omzet-laba");
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const data = rawData.akunting || [];
+        if (data.length === 0) return gambarKosong(ctx, w, h, "Belum ada data akunting untuk ditampilkan");
+
+        const padL = 56, padR = 16, padT = 22, padB = 38;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const maxVal = Math.max(100000, ...data.map(d => Math.max(Number(d.total_harga_jual || 0), Number(d.keuntungan || 0)))) * 1.15;
+
+        // Grid horizontal & sumbu Y
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px Segoe UI, Arial, sans-serif";
+        ctx.textAlign = "right";
+        for (let i = 0; i <= 4; i++) {
+            const val = (maxVal / 4) * i;
+            const y = padT + plotH - (plotH * (i / 4));
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(w - padR, y);
+            ctx.stroke();
+            ctx.fillText(formatSingkat(val), padL - 6, y + 4);
+        }
+
+        const groupW = plotW / data.length;
+        const barW = Math.min(28, Math.max(10, groupW * 0.3));
+
+        data.forEach((d, idx) => {
+            const cx = padL + groupW * idx + groupW / 2;
+            const omzet = Number(d.total_harga_jual || 0);
+            const laba  = Number(d.keuntungan || 0);
+
+            const hOmzet = (omzet / maxVal) * plotH;
+            const hLaba  = (laba / maxVal) * plotH;
+
+            // Batang Omzet
+            ctx.fillStyle = "#1b365d";
+            ctx.fillRect(cx - barW - 2, padT + plotH - hOmzet, barW, hOmzet);
+
+            // Batang Laba
+            ctx.fillStyle = "#0f766e";
+            ctx.fillRect(cx + 2, padT + plotH - hLaba, barW, hLaba);
+
+            // Label nilai singkat di atas batang omzet
+            ctx.fillStyle = "#1e293b";
+            ctx.font = "bold 10px Segoe UI, Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(formatSingkat(omzet), cx - barW / 2 - 2, padT + plotH - hOmzet - 5);
+
+            // Label produk
+            ctx.fillStyle = "#334155";
+            ctx.font = "11.5px Segoe UI, Arial, sans-serif";
+            ctx.fillText(String(d.nama_produk || "").slice(0, 12), cx, h - 14);
+        });
+    }
+
+    function renderGrafikStokRop() {
+        const s = siapkanCanvas("chart-stok-rop");
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const data = rawData.inventory || [];
+        if (data.length === 0) return gambarKosong(ctx, w, h, "Belum ada data stok untuk ditampilkan");
+
+        const padL = 44, padR = 16, padT = 22, padB = 38;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const maxVal = Math.max(10, ...data.map(d => Math.max(Number(d.stok || 0), Number(d.rop || 0) * 1.5))) * 1.15;
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px Segoe UI, Arial, sans-serif";
+        ctx.textAlign = "right";
+        for (let i = 0; i <= 4; i++) {
+            const val = Math.round((maxVal / 4) * i);
+            const y = padT + plotH - (plotH * (i / 4));
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(w - padR, y);
+            ctx.stroke();
+            ctx.fillText(val, padL - 6, y + 4);
+        }
+
+        const groupW = plotW / data.length;
+        const barW = Math.min(40, Math.max(16, groupW * 0.45));
+
+        data.forEach((d, idx) => {
+            const cx = padL + groupW * idx + groupW / 2;
+            const stok = Number(d.stok || 0);
+            const rop  = Number(d.rop || 0);
+            const hStok = (stok / maxVal) * plotH;
+            const yRop  = padT + plotH - ((rop / maxVal) * plotH);
+
+            ctx.fillStyle = d.kondisi === "ROP" ? "#dc2626" : (d.kondisi === "Over Stok" ? "#d97706" : "#16a34a");
+            ctx.fillRect(cx - barW / 2, padT + plotH - hStok, barW, hStok);
+
+            // Garis indikator titik ROP per barang
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - barW / 2 - 5, yRop);
+            ctx.lineTo(cx + barW / 2 + 5, yRop);
+            ctx.stroke();
+            ctx.lineWidth = 1;
+
+            // Angka stok di atas batang
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 11px Segoe UI, Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(`${stok} (${d.kondisi})`, cx, padT + plotH - hStok - 6);
+
+            // Nama produk
+            ctx.fillStyle = "#334155";
+            ctx.font = "11.5px Segoe UI, Arial, sans-serif";
+            ctx.fillText(String(d.nama_produk || "").slice(0, 12), cx, h - 14);
+        });
+    }
+
+    function renderGrafikTrenPenjualan() {
+        const s = siapkanCanvas("chart-tren-sales");
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const sales = rawData.penjualan || [];
+        if (sales.length === 0) return gambarKosong(ctx, w, h, "Belum ada transaksi penjualan");
+
+        // Agregasi omzet per tanggal
+        const mapTgl = {};
+        sales.forEach(item => {
+            const tgl = String(item.tanggal || "");
+            mapTgl[tgl] = (mapTgl[tgl] || 0) + Number(item.total_harga_jual || 0);
+        });
+        const points = Object.keys(mapTgl).sort().slice(-7).map(tgl => ({ tgl, total: mapTgl[tgl] }));
+
+        const padL = 56, padR = 22, padT = 24, padB = 38;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const maxVal = Math.max(100000, ...points.map(p => p.total)) * 1.18;
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px Segoe UI, Arial, sans-serif";
+        ctx.textAlign = "right";
+        for (let i = 0; i <= 4; i++) {
+            const val = (maxVal / 4) * i;
+            const y = padT + plotH - (plotH * (i / 4));
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(w - padR, y);
+            ctx.stroke();
+            ctx.fillText(formatSingkat(val), padL - 6, y + 4);
+        }
+
+        const coords = points.map((p, i) => {
+            const x = points.length === 1 ? padL + plotW / 2 : padL + (plotW / (points.length - 1)) * i;
+            const y = padT + plotH - (p.total / maxVal) * plotH;
+            return { x, y, ...p };
+        });
+
+        // Area lembut di bawah garis
+        if (coords.length > 1) {
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, padT + plotH);
+            coords.forEach(c => ctx.lineTo(c.x, c.y));
+            ctx.lineTo(coords[coords.length - 1].x, padT + plotH);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(46, 107, 158, 0.14)";
+            ctx.fill();
+
+            // Garis tren
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, coords[0].y);
+            coords.forEach(c => ctx.lineTo(c.x, c.y));
+            ctx.strokeStyle = "#2e6b9e";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.lineWidth = 1;
+        }
+
+        // Titik & label
+        coords.forEach(c => {
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#1b365d";
+            ctx.fill();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 10.5px Segoe UI, Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(formatSingkat(c.total), c.x, c.y - 9);
+
+            ctx.fillStyle = "#334155";
+            ctx.font = "10.5px Segoe UI, Arial, sans-serif";
+            ctx.fillText(c.tgl.slice(5), c.x, h - 14);
+        });
+    }
+
+    function renderSemuaGrafik() {
+        renderGrafikOmzetLaba();
+        renderGrafikStokRop();
+        renderGrafikTrenPenjualan();
+    }
+
+    window.addEventListener("resize", () => {
+        const lap = document.getElementById("laporan");
+        if (lap && lap.classList.contains("active")) renderSemuaGrafik();
+    });
+
+    terapkanRole(true);
+    tambahBarisJual();
+    tambahBarisBeli();
+    tambahBarisProduk();
+    loadAllData();
+</script>
+</body>
+</html>
